@@ -6,6 +6,7 @@
   "private": true,
   "license": "private",
   "scripts": {
+    "init:project": "node scripts/init-project.js",
     "build:qyy-app": "nest build qyy-app --webpack",
     "dev:qyy-app": "nest start qyy-app --debug --watch",
     "format": "prettier --write \"apps/**/*.ts\" \"libs/**/*.ts\" \"packages/**/*.ts\"",
