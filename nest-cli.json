@@ -8,15 +8,6 @@
     "tsConfigPath": "apps/qyy-nestjs-template/tsconfig.app.json"
   },
   "projects": {
-    "app": {
-      "type": "application",
-      "root": "apps/app",
-      "entryFile": "main",
-      "sourceRoot": "apps/app/src",
-      "compilerOptions": {
-        "tsConfigPath": "apps/app/tsconfig.app.json"
-      }
-    },
     "common": {
       "type": "library",
       "root": "libs/common",
@@ -26,16 +17,17 @@
         "tsConfigPath": "libs/common/tsconfig.lib.json"
       }
     },
-    "qyy-nestjs-template": {
+    "qyy-app": {
       "type": "application",
-      "root": "apps/qyy-nestjs-template",
+      "root": "apps/qyy-app",
       "entryFile": "main",
-      "sourceRoot": "apps/qyy-nestjs-template/src",
+      "sourceRoot": "apps/qyy-app/src",
       "compilerOptions": {
-        "tsConfigPath": "apps/qyy-nestjs-template/tsconfig.app.json"
+        "tsConfigPath": "apps/qyy-app/tsconfig.app.json",
+        "webpackConfigPath": "apps/qyy-app/webpack.config.js"
       }
     }
   },
   "monorepo": true,
-  "root": "apps/qyy-nestjs-template"
+  "root": "apps/qyy-app"
 }

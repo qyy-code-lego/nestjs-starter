@@ -1,0 +1,5 @@
+packages:
+  - 'apps/*'
+  - 'libs/*'
+  - 'packages/@gaoke-qyy/nestjs'
+  - 'packages/@gaoke-qyy/nestjs/libs/**'

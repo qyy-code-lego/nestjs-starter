@@ -22,12 +22,27 @@
     "strictBindCallApply": false,
     "noFallthroughCasesInSwitch": false,
     "paths": {
-      "@app/common": [
-        "libs/common/src"
+      "@gaoke-qyy/nestjs/common": [
+        "packages/@gaoke-qyy/nestjs/libs/common/src"
       ],
-      "@app/common/*": [
-        "libs/common/src/*"
+      "@gaoke-qyy/nestjs/common/*": [
+        "packages/@gaoke-qyy/nestjs/libs/common/src/*"
+      ],
+      "@gaoke-qyy/nestjs/core": [
+        "packages/@gaoke-qyy/nestjs/libs/core/src"
+      ],
+      "@gaoke-qyy/nestjs/core/*": [
+        "packages/@gaoke-qyy/nestjs/libs/core/src/*"
+      ],
+      "@gaoke-qyy/nestjs/entities": [
+        "packages/@gaoke-qyy/nestjs/libs/entities/src"
+      ],
+      "@gaoke-qyy/nestjs/entities/*": [
+        "packages/@gaoke-qyy/nestjs/libs/entities/src/*"
       ]
     }
-  }
+  },
+  "exclude": [
+    "packages/@gaoke-qyy/nestjs/apps/**"
+  ]
 }

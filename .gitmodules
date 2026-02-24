@@ -1,0 +1,3 @@
+[submodule "packages/@gaoke-qyy/nestjs"]
+	path = packages/@gaoke-qyy/nestjs
+	url = git@gitlab.gaoke.devcoco.host:group-qyy/project-boilerplate/qyy-nestjs-boilerplate.git
