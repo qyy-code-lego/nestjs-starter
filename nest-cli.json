@@ -4,7 +4,7 @@
   "sourceRoot": "apps/qyy-nestjs-template/src",
   "compilerOptions": {
     "deleteOutDir": true,
-    "webpack": true,
+    "webpack": false,
     "tsConfigPath": "apps/qyy-nestjs-template/tsconfig.app.json"
   },
   "projects": {
