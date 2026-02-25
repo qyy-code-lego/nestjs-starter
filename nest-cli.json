@@ -24,7 +24,7 @@
       "sourceRoot": "apps/qyy-app/src",
       "compilerOptions": {
         "tsConfigPath": "apps/qyy-app/tsconfig.app.json",
-        "webpackConfigPath": "apps/qyy-app/webpack.config.js"
+        "webpackConfigPath": "webpack.config.js"
       }
     }
   },

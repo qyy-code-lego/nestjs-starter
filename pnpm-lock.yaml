@@ -123,6 +123,9 @@ importers:
       typescript-eslint:
         specifier: ^8.20.0
         version: 8.56.1(eslint@9.39.3)(typescript@5.9.3)
+      webpack:
+        specifier: ^5.103.0
+        version: 5.104.1
       webpack-node-externals:
         specifier: ^3.0.0
         version: 3.0.0
