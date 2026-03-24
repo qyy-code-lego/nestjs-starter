@@ -10,6 +10,7 @@ const TEMPLATE_ROOT = path.resolve(__dirname, '..');
 const SUBMODULE_URL =
   'git@gitlab.gaoke.devcoco.host:group-qyy/project-boilerplate/qyy-nestjs-packages.git';
 const SUBMODULE_PATH = path.join('packages', '@gaoke-qyy', 'nestjs');
+const DEFAULT_SUB_FOLDER = 'backend';
 
 function logInfo(message) {
   stdout.write(`${message}\n`);
@@ -21,25 +22,34 @@ function logError(message) {
 
 function printHelp() {
   logInfo('用法:');
-  logInfo('  node scripts/init-project.js --target <绝对路径>');
+  logInfo('  node scripts/init-project.js --target <绝对路径> [--sub-folder [相对路径]]');
   logInfo('');
   logInfo('参数:');
-  logInfo('  -t, --target   目标工程绝对路径（必填）');
-  logInfo('  -h, --help     显示帮助信息');
+  logInfo('  -t, --target      目标路径（绝对路径，必填）');
+  logInfo('  -s, --sub-folder  启用子目录模式（可选）');
+  logInfo('                    仅当显式指定该参数时，工程放到 target/<sub-folder>');
+  logInfo(`                    不带值时默认使用 ${DEFAULT_SUB_FOLDER}`);
+  logInfo('  -h, --help        显示帮助信息');
   logInfo('');
   logInfo('示例:');
   logInfo('  node scripts/init-project.js --target /Users/you/workspace/new-project');
+  logInfo('  node scripts/init-project.js --target /Users/you/workspace/repo --sub-folder');
+  logInfo('  node scripts/init-project.js --target /Users/you/workspace/repo --sub-folder backend');
   logInfo('');
   logInfo('说明:');
   logInfo('  - 会复制模板文件（排除 packages、.git、以及 .gitignore 命中的内容）');
-  logInfo(`  - 会在目标目录添加子模块: ${SUBMODULE_PATH}`);
-  logInfo('  - 会初始化 Git 仓库并确保默认分支为 main');
+  logInfo(`  - 子模块默认路径为 <工程目录>/${normalizeRelativePath(SUBMODULE_PATH)}`);
+  logInfo('  - 默认模式：工程目录为 target 本身');
+  logInfo('  - 子目录模式：工程目录为 target/<sub-folder>，并自动调整子模块相对路径');
+  logInfo('  - 当 target 不含 .git 时：会初始化 Git 仓库并确保默认分支为 main');
 }
 
 function parseArgs(argv) {
   const result = {
     help: false,
     target: '',
+    useSubFolderMode: false,
+    subFolder: '',
   };
 
   for (let index = 0; index < argv.length; index += 1) {
@@ -61,10 +71,45 @@ function parseArgs(argv) {
       continue;
     }
 
+    if (arg === '-s' || arg === '--sub-folder') {
+      result.useSubFolderMode = true;
+      const nextArg = argv[index + 1] || '';
+      if (nextArg && !nextArg.startsWith('-')) {
+        result.subFolder = nextArg;
+        index += 1;
+      }
+      continue;
+    }
+
+    if (arg.startsWith('--sub-folder=')) {
+      result.useSubFolderMode = true;
+      result.subFolder = arg.slice('--sub-folder='.length);
+      continue;
+    }
+
     throw new Error(`未知参数: ${arg}`);
   }
 
   return result;
+}
+
+function normalizeSubFolder(subFolder) {
+  const raw = (subFolder || '').trim();
+  if (!raw) {
+    return '';
+  }
+
+  const normalized = raw.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
+  if (!normalized || normalized === '.') {
+    return '';
+  }
+
+  const segments = normalized.split('/');
+  if (segments.some((segment) => !segment || segment === '.' || segment === '..')) {
+    throw new Error('--sub-folder 只能是当前 target 下的相对路径，且不允许包含 . 或 ..');
+  }
+
+  return path.join(...segments);
 }
 
 function runCommand(command, args, options = {}) {
@@ -266,20 +311,20 @@ function initGitRepo(targetDir) {
   }
 }
 
-function addSubmodule(targetDir) {
-  const result = runCommand('git', ['submodule', 'add', SUBMODULE_URL, SUBMODULE_PATH], {
-    cwd: targetDir,
+function addSubmodule(gitRootDir, submodulePath) {
+  const result = runCommand('git', ['submodule', 'add', SUBMODULE_URL, submodulePath], {
+    cwd: gitRootDir,
     stdio: 'inherit',
   });
 
   if (!result.ok) {
-    throw new Error('添加子模块失败，请检查 SSH 权限与网络连通性。');
+    throw new Error('添加子模块失败，请检查 SSH 权限、网络连通性或子模块路径是否已被占用。');
   }
 }
 
-function updateSubmodules(targetDir) {
+function updateSubmodules(gitRootDir) {
   const result = runCommand('git', ['submodule', 'update', '--init', '--recursive'], {
-    cwd: targetDir,
+    cwd: gitRootDir,
     stdio: 'inherit',
   });
 
@@ -288,14 +333,86 @@ function updateSubmodules(targetDir) {
   }
 }
 
-function installDependencies(targetDir) {
+function installDependencies(projectDir) {
   const result = runCommand('pnpm', ['install'], {
-    cwd: targetDir,
+    cwd: projectDir,
     stdio: 'inherit',
   });
 
   if (!result.ok) {
     throw new Error('pnpm install 执行失败，请确认已安装 pnpm 并检查网络。');
+  }
+}
+
+function resolveProjectDirRelative(parsedArgs) {
+  if (!parsedArgs.useSubFolderMode) {
+    return '';
+  }
+
+  const normalizedSubFolder = normalizeSubFolder(parsedArgs.subFolder);
+  return normalizedSubFolder || DEFAULT_SUB_FOLDER;
+}
+
+function getModeDescription(projectDirRelative) {
+  if (!projectDirRelative) {
+    return 'standalone';
+  }
+
+  return 'sub-folder';
+}
+
+function resolveSubmodulePath(projectDirRelative) {
+  if (!projectDirRelative) {
+    return normalizeRelativePath(SUBMODULE_PATH);
+  }
+
+  return normalizeRelativePath(path.join(projectDirRelative, SUBMODULE_PATH));
+}
+
+async function ensureProjectDirectoryReady(projectDir) {
+  const exists = await pathExists(projectDir);
+  if (!exists) {
+    await fs.mkdir(projectDir, { recursive: true });
+    logInfo(`📁 已创建工程目录: ${projectDir}`);
+    return true;
+  }
+
+  if (!(await isNonEmptyDirectory(projectDir))) {
+    return true;
+  }
+
+  if (!stdin.isTTY || !stdout.isTTY) {
+    throw new Error('工程目录非空且当前非交互环境，无法确认是否清空。');
+  }
+
+  logInfo(`⚠️  工程目录非空: ${projectDir}`);
+  const confirmed = await promptConfirm('是否清空工程目录后继续？');
+  if (!confirmed) {
+    logInfo('🛑 已取消执行。');
+    return false;
+  }
+
+  logInfo('🧹 正在清空工程目录...');
+  await clearDirectory(projectDir);
+  logInfo('✅ 工程目录已清空。');
+  return true;
+}
+
+async function ensureSubmoduleParentPath(gitRootDir, submoduleRelativePath) {
+  const parent = path.dirname(submoduleRelativePath);
+  await fs.mkdir(path.join(gitRootDir, parent), { recursive: true });
+}
+
+async function cleanSubfolderGitmodules(projectDir, projectDirRelative) {
+  if (!projectDirRelative) {
+    return;
+  }
+
+  const gitmodulesPath = path.join(projectDir, '.gitmodules');
+  const exists = await pathExists(gitmodulesPath);
+  if (exists) {
+    await fs.rm(gitmodulesPath, { force: true });
+    logInfo(`🗑️  已删除工程子目录中的 .gitmodules: ${gitmodulesPath}`);
   }
 }
 
@@ -350,11 +467,12 @@ async function main() {
     }
 
     const targetHasGit = await pathExists(path.join(targetDir, '.git'));
-    if (targetHasGit) {
-      throw new Error('目标目录已存在 .git，已中止以避免破坏已有仓库。');
-    }
+    const projectDirRelative = resolveProjectDirRelative(parsed);
+    const projectDir = projectDirRelative ? path.join(targetDir, projectDirRelative) : targetDir;
+    const submoduleRelativePath = resolveSubmodulePath(projectDirRelative);
+    const mode = getModeDescription(projectDirRelative);
 
-    if (await isNonEmptyDirectory(targetDir)) {
+    if (!targetHasGit && !projectDirRelative && (await isNonEmptyDirectory(targetDir))) {
       if (!stdin.isTTY || !stdout.isTTY) {
         throw new Error('目标目录非空且当前非交互环境，无法确认是否清空。');
       }
@@ -372,19 +490,32 @@ async function main() {
       logInfo('✅ 目标目录已清空。');
     }
 
+    const projectReady = await ensureProjectDirectoryReady(projectDir);
+    if (!projectReady) {
+      return;
+    }
+
+    logInfo(`🧭 初始化模式: ${mode}`);
+    logInfo(`📂 工程目录: ${projectDir}`);
+    logInfo(`🔗 子模块路径: ${submoduleRelativePath}`);
+
     logInfo('📦 开始复制模板文件...');
-    const copyStats = await copyTemplateToTarget(TEMPLATE_ROOT, targetDir);
+    const copyStats = await copyTemplateToTarget(TEMPLATE_ROOT, projectDir);
     logInfo(
       `✅ 复制完成：文件 ${copyStats.copiedFiles} 个，目录 ${copyStats.copiedDirs} 个，跳过 ${copyStats.skipped} 项。`,
     );
 
-    logInfo('🧱 初始化 Git 仓库（main 分支）...');
-    initGitRepo(targetDir);
-    logInfo('✅ Git 仓库初始化完成。');
+    await cleanSubfolderGitmodules(projectDir, projectDirRelative);
 
-    logInfo('🔗 添加子模块 packages/@gaoke-qyy/nestjs ...');
-    await fs.mkdir(path.join(targetDir, 'packages', '@gaoke-qyy'), { recursive: true });
-    addSubmodule(targetDir);
+    if (!targetHasGit) {
+      logInfo('🧱 初始化 Git 仓库（main 分支）...');
+      initGitRepo(targetDir);
+      logInfo('✅ Git 仓库初始化完成。');
+    }
+
+    logInfo(`🔗 添加子模块 ${submoduleRelativePath} ...`);
+    await ensureSubmoduleParentPath(targetDir, submoduleRelativePath);
+    addSubmodule(targetDir, submoduleRelativePath);
     logInfo('✅ 子模块初始化完成。');
 
     logInfo('🔄 执行子模块更新（--init --recursive）...');
@@ -392,13 +523,14 @@ async function main() {
     logInfo('✅ 子模块更新完成。');
 
     logInfo('📥 安装依赖（pnpm install）...');
-    installDependencies(targetDir);
+    installDependencies(projectDir);
     logInfo('✅ 依赖安装完成。');
 
     logInfo('🎉 项目初始化完成！');
-    logInfo(`📍 目标路径: ${targetDir}`);
+    logInfo(`📍 Git 根路径: ${targetDir}`);
+    logInfo(`📍 工程路径: ${projectDir}`);
     logInfo('👉 下一步建议：');
-    logInfo(`   1) cd ${targetDir}`);
+    logInfo(`   1) cd ${projectDir}`);
   } catch (error) {
     logError(`❌ 初始化失败：${error.message}`);
     exit(1);
