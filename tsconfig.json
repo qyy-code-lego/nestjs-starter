@@ -13,34 +13,35 @@
     "target": "ES2023",
     "sourceMap": true,
     "outDir": "./dist",
-    "baseUrl": "./",
     "incremental": true,
     "skipLibCheck": true,
     "strictNullChecks": true,
+    "strictPropertyInitialization": false,
     "forceConsistentCasingInFileNames": true,
     "noImplicitAny": false,
     "strictBindCallApply": false,
     "noFallthroughCasesInSwitch": false,
     "paths": {
       "@gaoke-qyy/nestjs/common": [
-        "packages/@gaoke-qyy/nestjs/libs/common/src"
+        "./packages/@gaoke-qyy/nestjs/libs/common/src"
       ],
       "@gaoke-qyy/nestjs/common/*": [
-        "packages/@gaoke-qyy/nestjs/libs/common/src/*"
+        "./packages/@gaoke-qyy/nestjs/libs/common/src/*"
       ],
       "@gaoke-qyy/nestjs/core": [
-        "packages/@gaoke-qyy/nestjs/libs/core/src"
+        "./packages/@gaoke-qyy/nestjs/libs/core/src"
       ],
       "@gaoke-qyy/nestjs/core/*": [
-        "packages/@gaoke-qyy/nestjs/libs/core/src/*"
+        "./packages/@gaoke-qyy/nestjs/libs/core/src/*"
       ],
       "@gaoke-qyy/nestjs/entities": [
-        "packages/@gaoke-qyy/nestjs/libs/entities/src"
+        "./packages/@gaoke-qyy/nestjs/libs/entities/src"
       ],
       "@gaoke-qyy/nestjs/entities/*": [
-        "packages/@gaoke-qyy/nestjs/libs/entities/src/*"
+        "./packages/@gaoke-qyy/nestjs/libs/entities/src/*"
       ]
-    }
+    },
+    "types": ["node", "jest", "express", "multer"]
   },
   "exclude": [
     "packages/@gaoke-qyy/nestjs/apps/**"
