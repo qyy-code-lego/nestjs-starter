@@ -1,7 +1,8 @@
 import { NestFactory } from '@nestjs/core';
 import { QyyAppModule } from './qyy-app.module';
 import { Logger } from '@nestjs/common';
-import { JwtAuthGuard, MqModule } from '@gaoke-qyy/nestjs/core';
+import { MqModule } from '@gaoke-qyy/nestjs/core';
+import { connectGlobalGuards } from '@gaoke-qyy/nestjs/common';
 
 async function bootstrap() {
   const logger = new Logger('qyy-app');
@@ -10,7 +11,7 @@ async function bootstrap() {
   // 启用关闭钩子监听器，启动这个会有所有的微服务关日志
   // app.enableShutdownHooks();
 
-  app.useGlobalGuards(app.get(JwtAuthGuard));
+  connectGlobalGuards(app);
   const port = process.env.PORT ?? 2500;
   await app.listen(port);
   logger.log(`App HTTP Server is running on: http://localhost:${port} ✅`);
