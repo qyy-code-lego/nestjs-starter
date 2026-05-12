@@ -50,6 +50,11 @@
 5. **编码校验**
    - 每次完成编码后执行所在端的 `pnpm lint` 与 `pnpm build`，确保不报错
 
+6. **Skill 使用统计（默认启用）**
+   - 每次完成主要编码任务后，**默认执行 `skill-usage-tracking` skill**，记录本次会话使用的 skill 及触发次数
+   - 统计数据写入项目根目录 `skills-usage/` 文件夹，用于持续演进 skill 体系
+   - 如果用户在会话开始时明确说明"忽略 skill 统计"，则跳过本次记录
+
 ## 后端工程 (__SERVER_DIR__)
 
 当工作范围在 `__SERVER_DIR__/` 目录时，先遵循根目录规则，再参考 [__SERVER_DIR__/CLAUDE.md](./__SERVER_DIR__/CLAUDE.md) 获取 __SERVER_DIR__ 特定补充说明。

@@ -200,6 +200,25 @@ async function mergeGitignore(root) {
   console.log(`- ✓ ${path.relative(root, target)}`);
 }
 
+async function ensureSkillsUsageDir(root) {
+  const dir = path.join(root, 'skills-usage');
+  const sessions = path.join(dir, 'sessions');
+  await fs.mkdir(sessions, { recursive: true });
+
+  const keep = path.join(sessions, '.gitkeep');
+  if (!existsSync(keep)) {
+    await fs.writeFile(keep, '', 'utf8');
+  }
+
+  const totalPath = path.join(dir, 'total.json');
+  if (!existsSync(totalPath)) {
+    await fs.writeFile(totalPath, JSON.stringify({ skills: {} }, null, 2) + '\n', 'utf8');
+    console.log(`- ✓ skills-usage/total.json (初始化)`);
+  } else {
+    console.log(`- 保留已有 skills-usage/total.json`);
+  }
+}
+
 async function copyTemplateFile(srcRel, destRel, root, replacements = {}) {
   const src = path.join(TEMPLATES_DIR, srcRel);
   const dest = path.join(root, destRel);
@@ -264,6 +283,9 @@ async function main() {
     await fs.unlink(stalePnpmWs);
     console.log(`- 🗑  删除残留 pnpm-workspace.yaml`);
   }
+
+  console.log('\n📊 准备 skills-usage 目录（skill-usage-tracking 写入路径）');
+  await ensureSkillsUsageDir(root);
 
   console.log('\n📄 合并 .gitignore');
   await mergeGitignore(root);
