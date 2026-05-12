@@ -319,7 +319,60 @@ function initGitRepo(targetDir) {
   }
 }
 
-function addSubmodule(gitRootDir, submodulePath) {
+function isSubmoduleRegistered(gitRootDir, submodulePath) {
+  // 1) index 中已存在该路径（gitlink）
+  const inIndex = runCommand(
+    'git',
+    ['ls-files', '--error-unmatch', '--', submodulePath],
+    { cwd: gitRootDir, stdio: 'pipe' },
+  );
+  if (inIndex.ok) return true;
+
+  // 2) .gitmodules 中已有该 path 配置
+  const inConfig = runCommand(
+    'git',
+    ['config', '-f', '.gitmodules', '--get-regexp', `submodule\\..*\\.path`, `^${submodulePath}$`],
+    { cwd: gitRootDir, stdio: 'pipe' },
+  );
+  return inConfig.ok;
+}
+
+function ensureSubmoduleUrl(gitRootDir, submodulePath) {
+  // 确保 .gitmodules 中该 path 的 URL 与模板期望一致；若不一致则更正
+  const sectionKey = `submodule.${submodulePath}`;
+  const getUrl = runCommand(
+    'git',
+    ['config', '-f', '.gitmodules', '--get', `${sectionKey}.url`],
+    { cwd: gitRootDir, stdio: 'pipe' },
+  );
+
+  if (getUrl.ok && getUrl.stdout.trim() === SUBMODULE_URL) {
+    return;
+  }
+
+  runCommand('git', ['config', '-f', '.gitmodules', `${sectionKey}.path`, submodulePath], {
+    cwd: gitRootDir,
+    stdio: 'pipe',
+  });
+  runCommand('git', ['config', '-f', '.gitmodules', `${sectionKey}.url`, SUBMODULE_URL], {
+    cwd: gitRootDir,
+    stdio: 'pipe',
+  });
+
+  // 同步到 .git/config
+  runCommand('git', ['submodule', 'sync', '--', submodulePath], {
+    cwd: gitRootDir,
+    stdio: 'pipe',
+  });
+}
+
+async function addSubmodule(gitRootDir, submodulePath) {
+  if (isSubmoduleRegistered(gitRootDir, submodulePath)) {
+    logInfo(`ℹ️  子模块 ${submodulePath} 已注册，跳过 git submodule add，改由后续 update --init 拉取。`);
+    ensureSubmoduleUrl(gitRootDir, submodulePath);
+    return;
+  }
+
   const result = runCommand('git', ['submodule', 'add', SUBMODULE_URL, submodulePath], {
     cwd: gitRootDir,
     stdio: 'inherit',
@@ -536,7 +589,7 @@ async function main() {
 
     logInfo(`🔗 添加子模块 ${submoduleRelativePath} ...`);
     await ensureSubmoduleParentPath(targetDir, submoduleRelativePath);
-    addSubmodule(targetDir, submoduleRelativePath);
+    await addSubmodule(targetDir, submoduleRelativePath);
     logInfo('✅ 子模块初始化完成。');
 
     logInfo('🔄 执行子模块更新（--init --recursive）...');
