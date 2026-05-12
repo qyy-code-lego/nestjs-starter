@@ -1,0 +1,41 @@
+# === monorepo root ignores (managed by build-monorepo.mjs) ===
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build outputs
+dist/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# IDE
+.idea/
+.vscode/*
+!.vscode/launch.json
+
+# Claude Code 本地配置
+.claude/settings.local.json
+
+# AI 技能目录（由 init-monorepo.mjs 安装，不纳入 git）
+.claude/skills/
+.agents/skills/
+.trae/skills/
+AGENTS.md
+
+# AI 指引文档副本（由 init-monorepo.mjs 复制自根 CLAUDE.md，幂等可重建，不纳入 git）
+.agent/rules/implement-rule.md
+.trae/rules/implement-rule.md
+.github/copilot-instructions.md

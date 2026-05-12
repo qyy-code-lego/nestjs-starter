@@ -10,7 +10,7 @@ const TEMPLATE_ROOT = path.resolve(__dirname, '..');
 const SUBMODULE_URL =
   'git@gitlab.gaoke.devcoco.host:group-qyy/project-boilerplate/qyy-nestjs-packages.git';
 const SUBMODULE_PATH = path.join('packages', '@gaoke-qyy', 'nestjs');
-const DEFAULT_SUB_FOLDER = 'backend';
+const DEFAULT_SUB_FOLDER = 'server';
 
 function logInfo(message) {
   stdout.write(`${message}\n`);
@@ -150,6 +150,14 @@ function isHardExcluded(relativePath) {
   }
 
   if (normalized === 'scripts/init-project.js') {
+    return true;
+  }
+
+  if (normalized === 'scripts/build-monorepo.mjs') {
+    return true;
+  }
+
+  if (normalized === 'scripts/templates' || normalized.startsWith('scripts/templates/')) {
     return true;
   }
 
@@ -344,6 +352,19 @@ function installDependencies(projectDir) {
   }
 }
 
+function runBuildMonorepo(rootDir, serverName) {
+  const scriptPath = path.join(TEMPLATE_ROOT, 'scripts', 'build-monorepo.mjs');
+  const result = runCommand(
+    'node',
+    [scriptPath, `--root=${rootDir}`, `--server=${serverName}`],
+    { cwd: rootDir, stdio: 'inherit' },
+  );
+
+  if (!result.ok) {
+    throw new Error('build-monorepo 执行失败。');
+  }
+}
+
 function resolveProjectDirRelative(parsedArgs) {
   if (!parsedArgs.useSubFolderMode) {
     return '';
@@ -522,15 +543,29 @@ async function main() {
     updateSubmodules(targetDir);
     logInfo('✅ 子模块更新完成。');
 
-    logInfo('📥 安装依赖（pnpm install）...');
+    logInfo('📥 安装 server 依赖（pnpm install）...');
     installDependencies(projectDir);
-    logInfo('✅ 依赖安装完成。');
+    logInfo('✅ server 依赖安装完成。');
+
+    if (projectDirRelative) {
+      const serverName = normalizeRelativePath(projectDirRelative);
+      logInfo('🏗  构建 monorepo 根目录骨架（build-monorepo）...');
+      runBuildMonorepo(targetDir, serverName);
+      logInfo('✅ monorepo 骨架就绪。');
+
+      logInfo('📥 安装 monorepo 根目录依赖（pnpm install）...');
+      installDependencies(targetDir);
+      logInfo('✅ 根目录依赖安装完成。');
+    }
 
     logInfo('🎉 项目初始化完成！');
     logInfo(`📍 Git 根路径: ${targetDir}`);
     logInfo(`📍 工程路径: ${projectDir}`);
     logInfo('👉 下一步建议：');
-    logInfo(`   1) cd ${projectDir}`);
+    logInfo(`   1) cd ${targetDir}`);
+    if (projectDirRelative) {
+      logInfo('   2) pnpm init:monorepo  # 安装 skills 与 AI 指引文件');
+    }
   } catch (error) {
     logError(`❌ 初始化失败：${error.message}`);
     exit(1);
