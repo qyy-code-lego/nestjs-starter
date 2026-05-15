@@ -21,7 +21,8 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
 
-const SERVER_DIR_NAME = '__SERVER_DIR__';
+const SERVER_DIR_NAME = 'server';
+const DEBUG_PORT_OFFSET = 10;
 
 function runCommand(command, args, cwd, label) {
   console.log(`\n>>> ${label}`);
@@ -153,6 +154,125 @@ async function setupAIGuidanceCopies() {
   }
 }
 
+/**
+ * 同步 server/env/*.env.example → *.env：
+ *   - 若 *.env 已存在，跳过
+ *   - 否则按原样复制一份，供本地启动使用
+ */
+async function syncServerEnvFiles() {
+  console.log('\n>>> 同步 server/env 文件（example → env，已有则跳过）');
+  const envDir = path.join(repoRoot, SERVER_DIR_NAME, 'env');
+  if (!(await dirExists(envDir))) {
+    console.warn(`- ⚠️ ${path.relative(repoRoot, envDir)} 不存在，跳过`);
+    return;
+  }
+
+  const entries = await fs.readdir(envDir, { withFileTypes: true });
+  for (const entry of entries) {
+    if (!entry.isFile()) continue;
+    if (!entry.name.endsWith('.env.example')) continue;
+
+    const targetName = entry.name.replace(/\.env\.example$/, '.env');
+    const targetPath = path.join(envDir, targetName);
+    if (await fileExists(targetPath)) {
+      console.log(`- ↷ ${targetName} 已存在，跳过`);
+      continue;
+    }
+    await fs.copyFile(path.join(envDir, entry.name), targetPath);
+    console.log(`- ✓ ${targetName} ← ${entry.name}`);
+  }
+}
+
+/**
+ * 按 server/env/*.env.example 推导 app 列表：
+ *   - appName = basename 去掉 .env.example 后缀
+ *   - port    = example 内 PORT 值
+ *   - debugPort = port + DEBUG_PORT_OFFSET
+ */
+async function discoverServerApps() {
+  const envDir = path.join(repoRoot, SERVER_DIR_NAME, 'env');
+  if (!(await dirExists(envDir))) return [];
+
+  const entries = await fs.readdir(envDir, { withFileTypes: true });
+  const apps = [];
+  for (const entry of entries) {
+    if (!entry.isFile()) continue;
+    if (!entry.name.endsWith('.env.example')) continue;
+
+    const appName = entry.name.replace(/\.env\.example$/, '');
+    const content = await fs.readFile(path.join(envDir, entry.name), 'utf8');
+    const portMatch = content.match(/^\s*PORT\s*=\s*(\d+)\s*$/m);
+    if (!portMatch) {
+      console.warn(`- ⚠️ ${entry.name} 未找到 PORT，跳过该 app`);
+      continue;
+    }
+    const port = parseInt(portMatch[1], 10);
+    apps.push({ appName, port, debugPort: port + DEBUG_PORT_OFFSET });
+  }
+  apps.sort((a, b) => a.appName.localeCompare(b.appName));
+  return apps;
+}
+
+function capitalize(s) {
+  return s.length === 0 ? s : s[0].toUpperCase() + s.slice(1);
+}
+
+/**
+ * 覆盖式生成根目录 .vscode/launch.json，
+ * 每个 server app 一个 attach 配置（port = PORT + 10）。
+ */
+async function writeLaunchJson(apps) {
+  console.log('\n>>> 生成 .vscode/launch.json');
+  const launchPath = path.join(repoRoot, '.vscode', 'launch.json');
+  await fs.mkdir(path.dirname(launchPath), { recursive: true });
+
+  const configurations = apps.map((app) => ({
+    type: 'node',
+    request: 'attach',
+    name: `Debug Attach ${capitalize(app.appName)}`,
+    port: app.debugPort,
+    restart: true,
+  }));
+
+  const launch = { version: '0.2.0', configurations };
+  await fs.writeFile(launchPath, JSON.stringify(launch, null, 2) + '\n');
+  console.log(`- ✓ 已写入 ${path.relative(repoRoot, launchPath)}（${apps.length} 个 app）`);
+}
+
+/**
+ * 把 server/package.json 的 dev:<appName> 脚本对齐到
+ * `nest start <appName> --debug <PORT+10> --watch`。
+ */
+async function updateServerDevScripts(apps) {
+  console.log('\n>>> 同步 server/package.json dev:* 脚本调试端口');
+  const pkgPath = path.join(repoRoot, SERVER_DIR_NAME, 'package.json');
+  if (!(await fileExists(pkgPath))) {
+    console.warn(`- ⚠️ ${path.relative(repoRoot, pkgPath)} 不存在，跳过`);
+    return;
+  }
+
+  const pkgRaw = await fs.readFile(pkgPath, 'utf8');
+  const pkg = JSON.parse(pkgRaw);
+  pkg.scripts = pkg.scripts || {};
+
+  let changed = false;
+  for (const app of apps) {
+    const key = `dev:${app.appName}`;
+    const expected = `nest start ${app.appName} --debug ${app.debugPort} --watch`;
+    if (pkg.scripts[key] !== expected) {
+      pkg.scripts[key] = expected;
+      console.log(`- ✓ ${key} → --debug ${app.debugPort}`);
+      changed = true;
+    } else {
+      console.log(`- ↷ ${key} 已对齐 (--debug ${app.debugPort})`);
+    }
+  }
+
+  if (changed) {
+    await fs.writeFile(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
+  }
+}
+
 async function main() {
   runCommand(
     'git',
@@ -175,6 +295,15 @@ async function main() {
   await installAllWorkspaces(targets);
   installAISkills();
   await setupAIGuidanceCopies();
+
+  await syncServerEnvFiles();
+  const serverApps = await discoverServerApps();
+  if (serverApps.length > 0) {
+    await updateServerDevScripts(serverApps);
+    await writeLaunchJson(serverApps);
+  } else {
+    console.log('\n>>> 未发现 server app（缺少 server/env/*.env.example），跳过 launch/dev 同步');
+  }
 
   console.log('\n✅ Monorepo 初始化完成。');
 }
