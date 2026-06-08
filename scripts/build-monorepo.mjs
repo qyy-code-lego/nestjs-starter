@@ -10,7 +10,8 @@
  *      据此推断各端 dev 脚本
  *   4. 生成 / 合并 <root>/package.json（含 typescript 最新版、init/skills/dev 脚本）
  *   5. 生成 / 合并 <root>/pnpm-workspace.yaml
- *   6. 合并 templates/monorepo.gitignore 到 <root>/.gitignore
+ *   6. 创建 skills-usage/sessions 与实时汇总脚本
+ *   7. 合并 templates/monorepo.gitignore 到 <root>/.gitignore
  *
  * 仅由 scripts/init-project.js 在 --sub-folder 模式末端调用。
  *
@@ -200,22 +201,41 @@ async function mergeGitignore(root) {
   console.log(`- ✓ ${path.relative(root, target)}`);
 }
 
-async function ensureSkillsUsageDir(root) {
+async function ensureSkillsUsageTracking(root, serverName) {
   const dir = path.join(root, 'skills-usage');
   const sessions = path.join(dir, 'sessions');
+  const scriptPath = path.join(dir, 'total.mjs');
+  const sourceScript = path.join(
+    root,
+    serverName,
+    'packages',
+    '@gaoke-qyy',
+    'nestjs',
+    'skills',
+    'atomic',
+    'skill-usage-tracking',
+    'scripts',
+    'total.mjs',
+  );
+
   await fs.mkdir(sessions, { recursive: true });
 
   const keep = path.join(sessions, '.gitkeep');
   if (!existsSync(keep)) {
     await fs.writeFile(keep, '', 'utf8');
   }
+  console.log(`- ✓ skills-usage/sessions/.gitkeep`);
 
-  const totalPath = path.join(dir, 'total.json');
-  if (!existsSync(totalPath)) {
-    await fs.writeFile(totalPath, JSON.stringify({ skills: {} }, null, 2) + '\n', 'utf8');
-    console.log(`- ✓ skills-usage/total.json (初始化)`);
+  if (existsSync(sourceScript)) {
+    await fs.copyFile(sourceScript, scriptPath);
+    console.log(`- ✓ skills-usage/total.mjs`);
   } else {
-    console.log(`- 保留已有 skills-usage/total.json`);
+    console.warn(`- ⚠️ 未找到 ${path.relative(root, sourceScript)}，跳过 skills-usage/total.mjs 复制`);
+  }
+
+  const deprecatedTotalJson = path.join(dir, 'total.json');
+  if (existsSync(deprecatedTotalJson)) {
+    console.warn(`- ⚠️ skills-usage/total.json 已废弃，build-monorepo 不再创建或维护该文件`);
   }
 }
 
@@ -284,8 +304,8 @@ async function main() {
     console.log(`- 🗑  删除残留 pnpm-workspace.yaml`);
   }
 
-  console.log('\n📊 准备 skills-usage 目录（skill-usage-tracking 写入路径）');
-  await ensureSkillsUsageDir(root);
+  console.log('\n📊 准备 skills-usage 目录与实时汇总脚本');
+  await ensureSkillsUsageTracking(root, serverName);
 
   console.log('\n📄 合并 .gitignore');
   await mergeGitignore(root);

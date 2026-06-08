@@ -52,7 +52,8 @@
 
 6. **Skill 使用统计（默认启用）**
    - 每次完成主要编码任务后，**默认执行 `skill-usage-tracking` skill**，记录本次会话使用的 skill 及触发次数
-   - 统计数据写入项目根目录 `skills-usage/` 文件夹，用于持续演进 skill 体系
+   - 会话数据只写入项目根目录 `skills-usage/sessions/`，用于持续演进 skill 体系
+   - 需要查看汇总时运行 `node skills-usage/total.mjs`，不要创建或维护 `skills-usage/total.json`
    - 如果用户在会话开始时明确说明"忽略 skill 统计"，则跳过本次记录
 
 ## 后端工程 (__SERVER_DIR__)
@@ -103,7 +104,10 @@ node __SERVER_DIR__/packages/@gaoke-qyy/nestjs/skills/bin/install-skills.mjs --t
 ├── package.json                         # 由 build-monorepo.mjs 生成与维护
 ├── pnpm-workspace.yaml
 ├── scripts/
-│   └── init-monorepo.mjs                # 初始化脚本（维护复制副本 + 安装 skill）
+│   └── init-monorepo.mjs                # 初始化脚本（维护复制副本 + 安装 skill + usage tracking）
+├── skills-usage/
+│   ├── total.mjs                        # 实时汇总 sessions 的只读脚本
+│   └── sessions/                        # 每次会话一个 JSON 文件
 ├── .claude/skills/                      # 已安装的 skill（init-monorepo 安装，已 gitignore）
 ├── AGENTS.md                            # → 复制副本 CLAUDE.md（已 gitignore）
 ├── .github/copilot-instructions.md      # → 复制副本 CLAUDE.md（已 gitignore）

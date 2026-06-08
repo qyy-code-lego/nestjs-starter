@@ -5,9 +5,10 @@
  *
  * 职责：
  *   1. 拉取 / 更新 git 子模块
- *   2. 在根目录与各端工程目录执行 pnpm install
- *   3. 安装 AI Skills 到根目录（来源：server 子模块）
- *   4. 维护 AI 指引文档软连接（AGENTS.md / copilot / agent / trae）
+ *   2. 创建 skill 使用统计目录与实时汇总脚本
+ *   3. 在根目录与各端工程目录执行 pnpm install
+ *   4. 安装 AI Skills 到根目录（来源：server 子模块）
+ *   5. 维护 AI 指引文档软连接（AGENTS.md / copilot / agent / trae）
  *
  * 由 scripts/build-monorepo.mjs 从模板项目拷贝而来，模板地址：
  *   qyy-nestjs-boilerplate/scripts/templates/init-monorepo.mjs
@@ -21,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
 
-const SERVER_DIR_NAME = 'server';
+const SERVER_DIR_NAME = '__SERVER_DIR__';
 const DEBUG_PORT_OFFSET = 10;
 
 function runCommand(command, args, cwd, label) {
@@ -111,6 +112,47 @@ function installAISkills() {
     repoRoot,
     '安装 Skill 库到各 agent 目录',
   );
+}
+
+async function setupSkillUsageTracking() {
+  console.log('\n>>> 准备 Skill 使用统计目录与实时汇总脚本');
+
+  const usageDir = path.join(repoRoot, 'skills-usage');
+  const sessionsDir = path.join(usageDir, 'sessions');
+  const keepFile = path.join(sessionsDir, '.gitkeep');
+  const targetScript = path.join(usageDir, 'total.mjs');
+  const sourceScript = path.join(
+    repoRoot,
+    SERVER_DIR_NAME,
+    'packages',
+    '@gaoke-qyy',
+    'nestjs',
+    'skills',
+    'atomic',
+    'skill-usage-tracking',
+    'scripts',
+    'total.mjs',
+  );
+
+  await fs.mkdir(sessionsDir, { recursive: true });
+  if (!existsSync(keepFile)) {
+    await fs.writeFile(keepFile, '', 'utf8');
+  }
+  console.log('- ✓ skills-usage/sessions/.gitkeep');
+
+  if (existsSync(sourceScript)) {
+    await fs.copyFile(sourceScript, targetScript);
+    console.log('- ✓ skills-usage/total.mjs');
+  } else {
+    console.warn(
+      `- ⚠️ 未找到 ${path.relative(repoRoot, sourceScript)}，跳过 skills-usage/total.mjs 复制`,
+    );
+  }
+
+  const deprecatedTotalJson = path.join(usageDir, 'total.json');
+  if (existsSync(deprecatedTotalJson)) {
+    console.warn('- ⚠️ skills-usage/total.json 已废弃，init 不再创建或维护该文件');
+  }
 }
 
 async function setupAIGuidanceCopies() {
@@ -285,6 +327,8 @@ async function main() {
   if (!(await dirExists(serverDir))) {
     console.warn(`\n⚠️ 未找到 ${SERVER_DIR_NAME}/ 目录，跳过 server 相关步骤`);
   }
+
+  await setupSkillUsageTracking();
 
   const targets = await discoverWorkspaces();
   console.log('\n>>> 已识别的工作区:');
