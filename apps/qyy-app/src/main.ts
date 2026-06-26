@@ -1,12 +1,18 @@
 import { NestFactory } from '@nestjs/core';
 import { QyyAppModule } from './qyy-app.module';
 import { Logger } from '@nestjs/common';
-import { MqModule } from '@gaoke-qyy/nestjs/core';
+import { ConfigService } from '@nestjs/config';
+import { MqModule, setupAppLogger } from '@gaoke-qyy/nestjs/core';
 import { connectGlobalGuards } from '@gaoke-qyy/nestjs/common';
+import type { AppConfig } from '@gaoke-qyy/nestjs/common/config/config.interface';
 
 async function bootstrap() {
   const logger = new Logger('qyy-app');
   const app = await NestFactory.create(QyyAppModule);
+
+  // 统一安装应用日志：默认仅控制台（零侵入），开启 APP_LOG_FILE_ENABLED 后异步滚动落盘
+  const appConfig = app.get(ConfigService).get<AppConfig>('app')!;
+  await setupAppLogger(app, appConfig);
 
   // 启用关闭钩子监听器，启动这个会有所有的微服务关日志
   // app.enableShutdownHooks();

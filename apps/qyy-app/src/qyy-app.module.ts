@@ -13,6 +13,7 @@ import { datasourceConfig } from './config/datasourceConfig';
 import { mqConfig } from './config/mqConfig';
 import {
   GlobalModule,
+  HealthModule,
   JwtAuthModule,
   RedisModule,
 } from '@gaoke-qyy/nestjs/core';
@@ -28,6 +29,8 @@ import {
       datasourceNameList: ['default'],
     }),
     GlobalModule,
+    // 进程健康监测：自动暴露 GET /health(liveness) 与 /health/ready(readiness)
+    HealthModule.forRoot(),
     CoreEntityFeatureModule,
     // account信息挂载
     AccountDeserializeModule,
