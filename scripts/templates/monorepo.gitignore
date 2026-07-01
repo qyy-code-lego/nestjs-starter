@@ -16,6 +16,17 @@ Thumbs.db
 npm-debug.log*
 pnpm-debug.log*
 
+# pnpm / Node 包管理
+.pnpm-store/
+.pnpm-store
+.npmrc
+.corepack/
+.corepack
+
+# CI / 缓存
+.cache/
+.cache
+
 # Env
 .env
 .env.local

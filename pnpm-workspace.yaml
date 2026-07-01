@@ -3,3 +3,8 @@ packages:
   - 'libs/*'
   - 'packages/@gaoke-qyy/nestjs'
   - 'packages/@gaoke-qyy/nestjs/libs/**'
+
+allowBuilds:
+  '@nestjs/core': true
+  msgpackr-extract: true
+  unrs-resolver: true

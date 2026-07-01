@@ -25,6 +25,9 @@ const repoRoot = path.resolve(__dirname, '..');
 const SERVER_DIR_NAME = '__SERVER_DIR__';
 const DEBUG_PORT_OFFSET = 10;
 
+// pnpm v9+ 需要显式声明允许执行构建脚本的包，否则报 ERR_PNPM_IGNORED_BUILDS
+const APPROVED_BUILD_DEPS = ['@nestjs/core', 'msgpackr-extract', 'unrs-resolver'];
+
 function runCommand(command, args, cwd, label) {
   console.log(`\n>>> ${label}`);
   const result = spawnSync(command, args, {
@@ -79,6 +82,74 @@ async function discoverWorkspaces() {
   }
 
   return targets;
+}
+
+/**
+ * 在工作区目录的 pnpm 配置中预设 allowBuilds，防止 ERR_PNPM_IGNORED_BUILDS 中断安装。
+ * - 若有 pnpm-workspace.yaml：在 allowBuilds 节点下写入各包
+ * - 否则：写入 package.json 的 pnpm.onlyBuiltDependencies
+ */
+async function ensureAllowBuilds(workspaceCwd, label) {
+  const yamlPath = path.join(workspaceCwd, 'pnpm-workspace.yaml');
+
+  if (await fileExists(yamlPath)) {
+    let content = await fs.readFile(yamlPath, 'utf8');
+    const missing = APPROVED_BUILD_DEPS.filter((dep) => {
+      const key = dep.startsWith('@') ? `'${dep}'` : dep;
+      return !content.includes(`${key}:`) && !content.includes(`"${dep}":`);
+    });
+
+    if (missing.length === 0) {
+      console.log(`- ↷ ${label} pnpm-workspace.yaml allowBuilds 已配置`);
+      return;
+    }
+
+    const lines = content.trimEnd().split('\n');
+    const sectionIdx = lines.findIndex((l) => l.trim() === 'allowBuilds:');
+
+    if (sectionIdx === -1) {
+      lines.push('', 'allowBuilds:');
+      for (const dep of missing) {
+        const key = dep.startsWith('@') ? `'${dep}'` : dep;
+        lines.push(`  ${key}: true`);
+      }
+    } else {
+      let insertAt = sectionIdx + 1;
+      for (const dep of missing) {
+        const key = dep.startsWith('@') ? `'${dep}'` : dep;
+        lines.splice(insertAt, 0, `  ${key}: true`);
+        insertAt++;
+      }
+    }
+
+    await fs.writeFile(yamlPath, lines.join('\n') + '\n', 'utf8');
+    console.log(`- ✓ ${label} pnpm-workspace.yaml 已添加 allowBuilds`);
+    return;
+  }
+
+  const pkgPath = path.join(workspaceCwd, 'package.json');
+  if (!(await fileExists(pkgPath))) return;
+
+  const raw = await fs.readFile(pkgPath, 'utf8');
+  const pkg = JSON.parse(raw);
+  const existing = pkg.pnpm?.onlyBuiltDependencies ?? [];
+  const missing = APPROVED_BUILD_DEPS.filter((dep) => !existing.includes(dep));
+
+  if (missing.length === 0) {
+    console.log(`- ↷ ${label} package.json pnpm.onlyBuiltDependencies 已配置`);
+    return;
+  }
+
+  pkg.pnpm = { ...(pkg.pnpm ?? {}), onlyBuiltDependencies: [...existing, ...missing].sort() };
+  await fs.writeFile(pkgPath, JSON.stringify(pkg, null, 2) + '\n', 'utf8');
+  console.log(`- ✓ ${label} package.json 已添加 pnpm.onlyBuiltDependencies`);
+}
+
+async function ensureAllWorkspacesAllowBuilds(targets) {
+  console.log('\n>>> 预设各工作区 pnpm 构建脚本白名单（allowBuilds）');
+  for (const target of targets) {
+    await ensureAllowBuilds(target.cwd, target.name);
+  }
 }
 
 async function installAllWorkspaces(targets) {
@@ -336,6 +407,7 @@ async function main() {
     console.log(`  - ${t.name} (${path.relative(repoRoot, t.cwd) || '.'})`);
   }
 
+  await ensureAllWorkspacesAllowBuilds(targets);
   await installAllWorkspaces(targets);
   installAISkills();
   await setupAIGuidanceCopies();
