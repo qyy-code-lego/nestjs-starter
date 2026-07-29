@@ -6,7 +6,7 @@
 
 请直接阅读子模块中的正式文档：
 
-- [packages/@gaoke-qyy/nestjs/docs/development/intro.md](../../packages/@gaoke-qyy/nestjs/docs/development/intro.md)
+- [packages/@qyy-code-lego/nestjs/docs/development/intro.md](../../packages/@qyy-code-lego/nestjs/docs/development/intro.md)
 
 ## 使用说明
 

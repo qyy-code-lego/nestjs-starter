@@ -11,8 +11,8 @@
 
 ## 2. 模板工程约束
 
-- 本仓库是公司 NestJS 模板，不是业务项目。
-- 公共能力来自 `packages/@gaoke-qyy/nestjs` 子模块。
+- 本仓库是 qyy-code-lego NestJS 模板，不是业务项目。
+- 公共能力来自 `packages/@qyy-code-lego/nestjs` 子模块。
 - 保持方案通用，不引入业务耦合命名和流程。
 
 ## 3. 实现规范
