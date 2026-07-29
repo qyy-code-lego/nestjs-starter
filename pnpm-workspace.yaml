@@ -1,8 +1,8 @@
 packages:
   - 'apps/*'
   - 'libs/*'
-  - 'packages/@gaoke-qyy/nestjs'
-  - 'packages/@gaoke-qyy/nestjs/libs/**'
+  - 'packages/@qyy-code-lego/nestjs'
+  - 'packages/@qyy-code-lego/nestjs/libs/**'
 
 allowBuilds:
   '@nestjs/core': true

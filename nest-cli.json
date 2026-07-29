@@ -1,11 +1,11 @@
 {
   "$schema": "https://json.schemastore.org/nest-cli",
   "collection": "@nestjs/schematics",
-  "sourceRoot": "apps/qyy-nestjs-template/src",
+  "sourceRoot": "apps/qyy-code-lego-app/src",
   "compilerOptions": {
     "deleteOutDir": true,
     "webpack": false,
-    "tsConfigPath": "apps/qyy-nestjs-template/tsconfig.app.json"
+    "tsConfigPath": "apps/qyy-code-lego-app/tsconfig.app.json"
   },
   "projects": {
     "common": {
@@ -17,17 +17,17 @@
         "tsConfigPath": "libs/common/tsconfig.lib.json"
       }
     },
-    "qyy-app": {
+    "qyy-code-lego-app": {
       "type": "application",
-      "root": "apps/qyy-app",
+      "root": "apps/qyy-code-lego-app",
       "entryFile": "main",
-      "sourceRoot": "apps/qyy-app/src",
+      "sourceRoot": "apps/qyy-code-lego-app/src",
       "compilerOptions": {
-        "tsConfigPath": "apps/qyy-app/tsconfig.app.json",
+        "tsConfigPath": "apps/qyy-code-lego-app/tsconfig.app.json",
         "webpackConfigPath": "webpack.config.js"
       }
     }
   },
   "monorepo": true,
-  "root": "apps/qyy-app"
+  "root": "apps/qyy-code-lego-app"
 }

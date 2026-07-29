@@ -2,19 +2,19 @@ const path = require('path');
 const nodeExternals = require('webpack-node-externals');
 const { RunScriptWebpackPlugin } = require('run-script-webpack-plugin');
 
-const 子模块源码白名单 = [/^@gaoke-qyy\/nestjs(?:\/.*)?$/];
+const 子模块源码白名单 = [/^@qyy-code-lego\/nestjs(?:\/.*)?$/];
 const 子模块源码别名 = {
-  '@gaoke-qyy/nestjs/common': path.resolve(
+  '@qyy-code-lego/nestjs/common': path.resolve(
     __dirname,
-    'packages/@gaoke-qyy/nestjs/libs/common/src',
+    'packages/@qyy-code-lego/nestjs/libs/common/src',
   ),
-  '@gaoke-qyy/nestjs/core': path.resolve(
+  '@qyy-code-lego/nestjs/core': path.resolve(
     __dirname,
-    'packages/@gaoke-qyy/nestjs/libs/core/src',
+    'packages/@qyy-code-lego/nestjs/libs/core/src',
   ),
-  '@gaoke-qyy/nestjs/entities': path.resolve(
+  '@qyy-code-lego/nestjs/entities': path.resolve(
     __dirname,
-    'packages/@gaoke-qyy/nestjs/libs/entities/src',
+    'packages/@qyy-code-lego/nestjs/libs/entities/src',
   ),
 };
 

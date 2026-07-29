@@ -1,5 +1,5 @@
 {
-  "name": "qyy-nestjs-template",
+  "name": "qyy-code-lego-nestjs-template",
   "version": "0.0.1",
   "description": "",
   "author": "",
@@ -8,19 +8,19 @@
   "scripts": {
     "init:project": "node scripts/init-project.js",
     "build-run": "pnpm build && node scripts/build-run.mjs",
-    "build": "pnpm run build:qyy-app",
-    "build:qyy-app": "nest build qyy-app --webpack",
-    "dev:qyy-app": "nest start qyy-app --debug --watch",
+    "build": "pnpm run build:qyy-code-lego-app",
+    "build:qyy-code-lego-app": "nest build qyy-code-lego-app --webpack",
+    "dev:qyy-code-lego-app": "nest start qyy-code-lego-app --debug --watch",
     "format": "prettier --write \"apps/**/*.ts\" \"libs/**/*.ts\" \"packages/**/*.ts\"",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "test:e2e": "jest --config ./apps/qyy-app/test/jest-e2e.json"
+    "test:e2e": "jest --config ./apps/qyy-code-lego-app/test/jest-e2e.json"
   },
   "dependencies": {
-    "@gaoke-qyy/nestjs": "workspace:*",
+    "@qyy-code-lego/nestjs": "workspace:*",
     "@nestjs/common": "^11.1.19",
     "@nestjs/config": "^4.0.4",
     "@nestjs/core": "^11.1.19",
@@ -84,9 +84,9 @@
       "<rootDir>/apps/"
     ],
     "moduleNameMapper": {
-      "^@gaoke-qyy/nestjs/common(|/.*)$": "<rootDir>/packages/@gaoke-qyy/nestjs/libs/common/src/$1",
-      "^@gaoke-qyy/nestjs/core(|/.*)$": "<rootDir>/packages/@gaoke-qyy/nestjs/libs/core/src/$1",
-      "^@gaoke-qyy/nestjs/entities(|/.*)$": "<rootDir>/packages/@gaoke-qyy/nestjs/libs/entities/src/$1"
+      "^@qyy-code-lego/nestjs/common(|/.*)$": "<rootDir>/packages/@qyy-code-lego/nestjs/libs/common/src/$1",
+      "^@qyy-code-lego/nestjs/core(|/.*)$": "<rootDir>/packages/@qyy-code-lego/nestjs/libs/core/src/$1",
+      "^@qyy-code-lego/nestjs/entities(|/.*)$": "<rootDir>/packages/@qyy-code-lego/nestjs/libs/entities/src/$1"
     }
   }
 }
