@@ -2,7 +2,7 @@
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "declaration": false,
-    "outDir": "../../dist/apps/qyy-app",
+    "outDir": "../../dist/apps/qyy-code-lego-app",
     "rootDir": "../../"
   },
   "include": ["src/**/*"],

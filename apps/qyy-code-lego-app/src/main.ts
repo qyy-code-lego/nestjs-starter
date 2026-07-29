@@ -1,14 +1,14 @@
 import { NestFactory } from '@nestjs/core';
-import { QyyAppModule } from './qyy-app.module';
+import { QyyCodeLegoAppModule } from './qyy-code-lego-app.module';
 import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { MqModule, setupAppLogger } from '@gaoke-qyy/nestjs/core';
-import { connectGlobalGuards } from '@gaoke-qyy/nestjs/common';
-import type { AppConfig } from '@gaoke-qyy/nestjs/common/config/config.interface';
+import { MqModule, setupAppLogger } from '@qyy-code-lego/nestjs/core';
+import { connectGlobalGuards } from '@qyy-code-lego/nestjs/common';
+import type { AppConfig } from '@qyy-code-lego/nestjs/common/config/config.interface';
 
 async function bootstrap() {
-  const logger = new Logger('qyy-app');
-  const app = await NestFactory.create(QyyAppModule);
+  const logger = new Logger('qyy-code-lego-app');
+  const app = await NestFactory.create(QyyCodeLegoAppModule);
 
   // 统一安装应用日志：默认仅控制台（零侵入），开启 APP_LOG_FILE_ENABLED 后异步滚动落盘
   const appConfig = app.get(ConfigService).get<AppConfig>('app')!;
