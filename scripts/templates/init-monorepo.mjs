@@ -11,7 +11,7 @@
  *   5. 维护 AI 指引文档软连接（AGENTS.md / copilot / agent / trae）
  *
  * 由 scripts/build-monorepo.mjs 从模板项目拷贝而来，模板地址：
- *   qyy-nestjs-boilerplate/scripts/templates/init-monorepo.mjs
+ *   nestjs-starter/scripts/templates/init-monorepo.mjs
  */
 
 import { spawnSync } from 'node:child_process';
