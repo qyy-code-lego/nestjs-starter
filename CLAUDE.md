@@ -4,8 +4,8 @@
 
 ## 项目定位
 
-- 当前仓库是公司 NestJS Monorepo 通用模板。
-- 公共能力通过 git 子模块 `packages/@gaoke-qyy/nestjs` 提供。
+- 当前仓库是 qyy-code-lego NestJS Monorepo 通用模板。
+- 公共能力通过 git 子模块 `packages/@qyy-code-lego/nestjs` 提供。
 - 本仓库主要负责业务应用装配、配置和二次扩展。
 
 ## 工作原则

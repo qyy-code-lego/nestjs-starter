@@ -13,12 +13,12 @@ trigger: always_on
 - [docs/development/intro.md](../../docs/development/intro.md)
 - [docs/development/guide-line.md](../../docs/development/guide-line.md)
 
-禁止绕开现有基础设施自行造轮子，优先复用 `@gaoke-qyy/nestjs` 的能力。
+禁止绕开现有基础设施自行造轮子，优先复用 `@qyy-code-lego/nestjs` 的能力。
 
 ## 2. 工程约束
 
 - 本工程为 NestJS Monorepo 模板，业务入口在 `apps/`，共享代码在 `libs/`。
-- 基础能力通过 git 子模块目录 `packages/@gaoke-qyy/nestjs` 提供。
+- 基础能力通过 git 子模块目录 `packages/@qyy-code-lego/nestjs` 提供。
 - 优先保持模板通用性，不引入具体业务耦合。
 
 ## 3. 开发行为约束

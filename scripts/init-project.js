@@ -8,8 +8,8 @@ const { stdin, stdout, stderr, exit } = require('node:process');
 
 const TEMPLATE_ROOT = path.resolve(__dirname, '..');
 const SUBMODULE_URL =
-  'git@gitlab.gaoke.devcoco.host:group-qyy/project-boilerplate/qyy-nestjs-packages.git';
-const SUBMODULE_PATH = path.join('packages', '@gaoke-qyy', 'nestjs');
+  'https://github.com/qyy-code-lego/nestjs-stack.git';
+const SUBMODULE_PATH = path.join('packages', '@qyy-code-lego', 'nestjs');
 const DEFAULT_SUB_FOLDER = 'server';
 
 function logInfo(message) {
@@ -379,7 +379,7 @@ async function addSubmodule(gitRootDir, submodulePath) {
   });
 
   if (!result.ok) {
-    throw new Error('添加子模块失败，请检查 SSH 权限、网络连通性或子模块路径是否已被占用。');
+    throw new Error('添加子模块失败，请检查网络连通性与仓库访问权限，或子模块路径是否已被占用。');
   }
 }
 

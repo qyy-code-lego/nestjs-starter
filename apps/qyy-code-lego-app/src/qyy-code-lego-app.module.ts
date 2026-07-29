@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { QyyAppController } from './qyy-app.controller';
-import { QyyAppService } from './qyy-app.service';
+import { QyyCodeLegoAppController } from './qyy-code-lego-app.controller';
+import { QyyCodeLegoAppService } from './qyy-code-lego-app.service';
 import {
   AccountDeserializeModule,
   applyTypeOrmDs,
@@ -8,7 +8,7 @@ import {
   CoreEntityFeatureModule,
   IdentityRequiredModule,
   PermissionModule,
-} from '@gaoke-qyy/nestjs/common';
+} from '@qyy-code-lego/nestjs/common';
 import { datasourceConfig } from './config/datasourceConfig';
 import { mqConfig } from './config/mqConfig';
 import {
@@ -16,13 +16,13 @@ import {
   HealthModule,
   JwtAuthModule,
   RedisModule,
-} from '@gaoke-qyy/nestjs/core';
+} from '@qyy-code-lego/nestjs/core';
 
 @Module({
   imports: [
     configModuleImport({
       configs: [datasourceConfig, mqConfig],
-      envName: 'qyy-app',
+      envName: 'qyy-code-lego-app',
     }),
     ...applyTypeOrmDs({
       configKey: 'datasource',
@@ -42,7 +42,7 @@ import {
     RedisModule,
     JwtAuthModule.forRoot(),
   ],
-  controllers: [QyyAppController],
-  providers: [QyyAppService],
+  controllers: [QyyCodeLegoAppController],
+  providers: [QyyCodeLegoAppService],
 })
-export class QyyAppModule {}
+export class QyyCodeLegoAppModule {}

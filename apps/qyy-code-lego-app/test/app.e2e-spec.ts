@@ -2,14 +2,14 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types';
-import { QyyAppModule } from './../src/qyy-app.module';
+import { QyyCodeLegoAppModule } from './../src/qyy-code-lego-app.module';
 
-describe('QyyAppController (e2e)', () => {
+describe('QyyCodeLegoAppController (e2e)', () => {
   let app: INestApplication<App>;
 
   beforeEach(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [QyyAppModule],
+      imports: [QyyCodeLegoAppModule],
     }).compile();
 
     app = moduleFixture.createNestApplication();

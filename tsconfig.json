@@ -23,28 +23,28 @@
     "strictBindCallApply": false,
     "noFallthroughCasesInSwitch": false,
     "paths": {
-      "@gaoke-qyy/nestjs/common": [
-        "./packages/@gaoke-qyy/nestjs/libs/common/src"
+      "@qyy-code-lego/nestjs/common": [
+        "./packages/@qyy-code-lego/nestjs/libs/common/src"
       ],
-      "@gaoke-qyy/nestjs/common/*": [
-        "./packages/@gaoke-qyy/nestjs/libs/common/src/*"
+      "@qyy-code-lego/nestjs/common/*": [
+        "./packages/@qyy-code-lego/nestjs/libs/common/src/*"
       ],
-      "@gaoke-qyy/nestjs/core": [
-        "./packages/@gaoke-qyy/nestjs/libs/core/src"
+      "@qyy-code-lego/nestjs/core": [
+        "./packages/@qyy-code-lego/nestjs/libs/core/src"
       ],
-      "@gaoke-qyy/nestjs/core/*": [
-        "./packages/@gaoke-qyy/nestjs/libs/core/src/*"
+      "@qyy-code-lego/nestjs/core/*": [
+        "./packages/@qyy-code-lego/nestjs/libs/core/src/*"
       ],
-      "@gaoke-qyy/nestjs/entities": [
-        "./packages/@gaoke-qyy/nestjs/libs/entities/src"
+      "@qyy-code-lego/nestjs/entities": [
+        "./packages/@qyy-code-lego/nestjs/libs/entities/src"
       ],
-      "@gaoke-qyy/nestjs/entities/*": [
-        "./packages/@gaoke-qyy/nestjs/libs/entities/src/*"
+      "@qyy-code-lego/nestjs/entities/*": [
+        "./packages/@qyy-code-lego/nestjs/libs/entities/src/*"
       ]
     },
     "types": ["node", "jest", "express", "multer"]
   },
   "exclude": [
-    "packages/@gaoke-qyy/nestjs/apps/**"
+    "packages/@qyy-code-lego/nestjs/apps/**"
   ]
 }

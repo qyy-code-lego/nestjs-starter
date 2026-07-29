@@ -138,7 +138,7 @@ async function buildRootPackageJson(root, serverName, frontends) {
   }
 
   // 3. skills 脚本（统一指向 server 子模块）
-  const skillsBase = `node ${serverName}/packages/@gaoke-qyy/nestjs/skills/bin/install-skills.mjs`;
+  const skillsBase = `node ${serverName}/packages/@qyy-code-lego/nestjs/skills/bin/install-skills.mjs`;
   const skillsScripts = {
     'skills:install': `${skillsBase} --target=all --force`,
     'skills:install:claude': `${skillsBase} --target=claude-code --force`,
@@ -209,7 +209,7 @@ async function ensureSkillsUsageTracking(root, serverName) {
     root,
     serverName,
     'packages',
-    '@gaoke-qyy',
+    '@qyy-code-lego',
     'nestjs',
     'skills',
     'atomic',
