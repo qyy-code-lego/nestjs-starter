@@ -1,7 +1,7 @@
 # GitHub 迁移与公司字眼替换设计
 
 > 日期：2026-07-29
-> 仓库：qyy-nestjs-boilerplate → qyy-code-lego-nestjs-boilerplate
+> 仓库：qyy-nestjs-boilerplate → nestjs-starter（github.com/qyy-code-lego/nestjs-starter）
 
 ## 1. 背景与目标
 
@@ -19,8 +19,8 @@
 | 子模块包名 | `@gaoke-qyy/nestjs` | `@qyy-code-lego/nestjs` |
 | 子模块路径 | `packages/@gaoke-qyy/nestjs` | `packages/@qyy-code-lego/nestjs` |
 | 子模块 URL | `git@gitlab.gaoke.devcoco.host:.../qyy-nestjs-packages.git` | `https://github.com/qyy-code-lego/nestjs-stack.git` |
-| 仓库名 | `qyy-nestjs-boilerplate` | `qyy-code-lego-nestjs-boilerplate` |
-| git remote origin | 内网 gaoke-coding URL | `https://github.com/qyy-code-lego/qyy-code-lego-nestjs-boilerplate.git` |
+| 仓库名 | `qyy-nestjs-boilerplate` | `nestjs-starter` |
+| git remote origin | 内网 gaoke-coding URL | `https://github.com/qyy-code-lego/nestjs-starter.git` |
 | package.json name | `qyy-nestjs-template` | `qyy-code-lego-nestjs-template` |
 | 应用名/目录 | `qyy-app` | `qyy-code-lego-app` |
 | 类名 | `QyyAppModule/Controller/Service` | `QyyCodeLegoAppModule/Controller/Service` |
@@ -69,9 +69,9 @@
 ## 4. Git 迁移操作
 
 1. 完成所有文件改动并本地提交（中文 commit message）。
-2. 更新 git remote origin 到 `https://github.com/qyy-code-lego/qyy-code-lego-nestjs-boilerplate.git`。
+2. 更新 git remote origin 到 `https://github.com/qyy-code-lego/nestjs-starter.git`。
 3. 子模块重连：`git submodule sync` + `git submodule update --init --remote`，从新 GitHub 地址拉取已改名的 `@qyy-code-lego/nestjs`。
-4. GitHub 仓库已由用户建好（空仓库），直接 `git push -u origin main` 推送。
+4. GitHub 仓库（`qyy-code-lego/nestjs-starter`）已由用户建好（空仓库），直接 `git push -u origin main` 推送。
 5. 子模块新 commit 需在主仓库登记（submodule pointer 更新）。
 
 ## 5. 验证
