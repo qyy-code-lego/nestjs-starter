@@ -72,7 +72,7 @@ function mergeDependencies(appPkg, sharedPkg) {
     ...(appPkg.dependencies ?? {}),
   };
 
-  delete merged['@gaoke-qyy/nestjs'];
+  delete merged['@qyy-code-lego/nestjs'];
 
   return Object.fromEntries(
     Object.entries(merged)
@@ -132,7 +132,7 @@ async function discoverBuiltApps() {
 
   if (appNames.length === 0) {
     throw new Error(
-      'No built applications found in dist/apps. Run a build first, for example: pnpm build:qyy-app',
+      'No built applications found in dist/apps. Run a build first, for example: pnpm build:qyy-code-lego-app',
     );
   }
 
@@ -149,7 +149,7 @@ async function main() {
   const sharedPackagePath = path.join(
     backendRoot,
     'packages',
-    '@gaoke-qyy',
+    '@qyy-code-lego',
     'nestjs',
     'package.json',
   );

@@ -60,12 +60,12 @@
 
 当工作范围在 `__SERVER_DIR__/` 目录时，先遵循根目录规则，再参考 [__SERVER_DIR__/CLAUDE.md](./__SERVER_DIR__/CLAUDE.md) 获取 __SERVER_DIR__ 特定补充说明。
 
-> __SERVER_DIR__ 端的开发规范已 **Skill 化**，权威源在子模块 `__SERVER_DIR__/packages/@gaoke-qyy/nestjs/skills/`，本仓库通过 `scripts/init-monorepo.mjs` 自动安装到根目录 `.claude/`。Agent 进入 __SERVER_DIR__ 任务时，应按关键词匹配 `.claude/skills/` 下的 skill 阅读。
+> __SERVER_DIR__ 端的开发规范已 **Skill 化**，权威源在子模块 `__SERVER_DIR__/packages/@qyy-code-lego/nestjs/skills/`，本仓库通过 `scripts/init-monorepo.mjs` 自动安装到根目录 `.claude/`。Agent 进入 __SERVER_DIR__ 任务时，应按关键词匹配 `.claude/skills/` 下的 skill 阅读。
 
 子模块更新后重新安装 skill：
 
 ```bash
-node __SERVER_DIR__/packages/@gaoke-qyy/nestjs/skills/bin/install-skills.mjs --target=claude-code --force
+node __SERVER_DIR__/packages/@qyy-code-lego/nestjs/skills/bin/install-skills.mjs --target=claude-code --force
 ```
 
 或直接重跑 `pnpm init:monorepo`。
@@ -115,7 +115,7 @@ node __SERVER_DIR__/packages/@gaoke-qyy/nestjs/skills/bin/install-skills.mjs --t
 ├── .trae/rules/implement-rule.md        # → 复制副本 CLAUDE.md（已 gitignore）
 └── __SERVER_DIR__/
     ├── CLAUDE.md
-    ├── packages/@gaoke-qyy/nestjs/      # 子模块（skill 权威源）
+    ├── packages/@qyy-code-lego/nestjs/      # 子模块（skill 权威源）
     └── ...
 ```
 
